@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Засвітіть вікно</title>
+<meta name="claude:search" content="Новорічний сайт, де українці одним словом описують рік, що минає, одним словом рік, що настає, і лишають незнайомцям побажання до 140 символів. З відповідей складається спільний портрет: хмари слів, мапа областей, країни, вік і стать. Вигляд: об'ємна вишита мапа України, де кожна область має свій візерунок.">
+<meta name="description" content="Одне слово про 2026-й, одне про 2027-й і побажання незнайомій людині. З відповідей складається новорічний портрет українців.">
+<!--CSP--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; connect-src https://ysglzofgmidjsscdfqjs.supabase.co; base-uri 'none'; form-action 'none'"><!--/CSP-->
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p id="demo" hidden>Демоверсія: дані вигадані, відповіді нікуди не надсилаються.</p>
+<header id="top">
+  <div class="wrap hero">
+    <div class="intro">
+      <h1 id="ttl" data-t="Засвітіть вікно">Засвітіть вікно</h1>
+      <p>Кожна область вишиває по-своєму, а полотно в нас одне. Додайте до нього своє слово про <span class="nb">2026-й</span>, слово про <span class="nb">2027-й</span> і побажання незнайомій людині.</p>
+      <p class="acts"><a class="btn" href="#form">Додати свій хрестик</a><a class="quiet" href="#portrait">Подивитися портрет</a></p>
+    </div>
+    <div id="ukr"></div>
+    <div id="reg" aria-live="polite"></div>
+  </div>
+</header>
+<div id="line" hidden>
+  <div id="belt"><div id="run"></div></div>
+  <button class="small" id="hold" type="button" aria-pressed="false">Зупинити</button>
+</div>
+
+<main>
+<section id="form" class="snow">
+  <div class="wrap">
+    <h2>Ваш хрестик на спільному полотні</h2>
+    <form id="f" novalidate>
+      <div class="words">
+        <label for="year_word">2026 рік одним словом<input id="year_word" maxlength="24" placeholder="наприклад, втома" autocomplete="off" autocapitalize="none"></label>
+        <label for="next_word">Яким словом хочете назвати 2027-й<input id="next_word" maxlength="24" placeholder="наприклад, спокій" autocomplete="off" autocapitalize="none"></label>
+      </div>
+      <p class="hint">Найкраще іменник, що відповідає на питання «що?»: так однакові слова зійдуться в одне.</p>
+      <label for="wish">Побажання незнайомій людині
+        <textarea id="wish" maxlength="140" rows="3" aria-describedby="left"></textarea></label>
+      <p class="hint" id="left">Лишилося 140 символів</p>
+      <fieldset>
+        <legend>Кілька слів про вас</legend>
+        <div class="sel">
+          <label for="gender">Стать<select id="gender"><option value="">Оберіть</option><option value="f">Жінка</option><option value="m">Чоловік</option><option value="x">Інше або не хочу вказувати</option></select></label>
+          <label for="age">Вік<select id="age"><option value="">Оберіть</option><option>16-17</option><option>18-24</option><option>25-34</option><option>35-44</option><option>45-54</option><option>55-64</option><option>65+</option></select></label>
+          <label for="country">Країна, де ви зараз<select id="country"></select></label>
+          <label for="region" id="regionBox">Область або місто<select id="region"></select></label>
+        </div>
+      </fieldset>
+      <label class="check"><input type="checkbox" id="consent"><span>Мені є 16 років, і я погоджуюся на оброблення моїх відповідей для спільного портрета. <a href="#data">Що саме зберігаємо</a></span></label>
+      <label class="check"><input type="checkbox" id="publish"><span>Можна показати моє побажання без імені на сайті, а згодом і в Telegram-каналі цієї ініціативи. Необов'язково.</span></label>
+      <div class="trap" aria-hidden="true"><label for="site">Не заповнюйте це поле<input id="site" tabindex="-1" autocomplete="off"></label></div>
+      <p id="err" class="err" role="alert"></p>
+      <button class="btn" id="send">Додати свій хрестик</button>
+    </form>
+    <div id="done" hidden tabindex="-1">
+      <h3>Ваш хрестик додано</h3>
+      <p id="doneText"></p>
+      <p id="codeBox">Код, щоб видалити відповідь: <code id="code"></code> <button class="small" id="copy" type="button">Скопіювати</button></p>
+      <p class="hint" id="codeHint">Збережіть його. Ми не знаємо, хто ви, тож без коду не знайдемо вашу відповідь.</p>
+    </div>
+  </div>
+</section>
+
+<section id="wishes">
+  <div class="wrap">
+    <h2>Що ми бажаємо одне одному</h2>
+    <p id="none" hidden>Тут з'являться перші побажання.</p>
+    <div id="wall"></div>
+    <p class="acts"><button class="btn light" id="more" type="button">Показати інші побажання</button><a id="chan" class="btn light" hidden target="_blank" rel="noopener">Читати в Telegram</a></p>
+  </div>
+</section>
+
+<section id="portrait">
+  <div class="wrap">
+    <h2>Новорічний портрет українців</h2>
+    <p id="sum" class="sum"></p>
+    <div id="empty" hidden><p>Портрет з'явиться, щойно назбирається перші 10 відповідей.</p></div>
+    <div id="full">
+      <div class="two">
+        <div><h3>Яким був 2026-й</h3><div class="cloud" id="cYear"></div></div>
+        <div><h3>Яким хочемо 2027-й</h3><div class="cloud" id="cNext"></div></div>
+      </div>
+      <h3>Чого бажаємо одне одному</h3>
+      <div class="cloud wide" id="cThemes"></div>
+      <div class="geo">
+        <div><h3>Звідки пишуть найбільше</h3><div id="map"></div><p class="hint" id="mapNote"></p></div>
+        <div><h3 id="topH">Найактивніші області</h3><div class="bars" id="bRegion"></div><h3>Країни</h3><div class="bars" id="bCountry"></div></div>
+      </div>
+      <div class="two">
+        <div><h3>Стать</h3><div class="bars" id="bGender"></div></div>
+        <div><h3>Вік</h3><div class="bars" id="bAge"></div></div>
+      </div>
+      <button class="btn light" id="pic" type="button">Зберегти портрет картинкою</button>
+      <details><summary>Усі слова з кількістю</summary><div class="lists" id="lists"></div></details>
+    </div>
+  </div>
+</section>
+
+<section id="mail" class="snow">
+  <div class="wrap narrow">
+    <h2>Надіслати вам результати?</h2>
+    <p>Коли збір завершиться, надішлемо інфографіку. Залиште пошту або посилання на свою сторінку в соцмережі. Контакт зберігаємо окремо й не пов'язуємо з вашою відповіддю.</p>
+    <form id="cf" novalidate>
+      <label for="contact">Пошта або посилання<input id="contact" maxlength="200" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="name@example.com або https://…"></label>
+      <label class="check"><input type="checkbox" id="cconsent"><span>Погоджуюся, щоб мій контакт використали один раз: надіслати результати. Після цього його видалять.</span></label>
+      <p id="cerr" class="err" role="alert"></p>
+      <button class="btn" id="csend">Хочу результати</button>
+    </form>
+    <div id="cdone" hidden tabindex="-1"></div>
+  </div>
+</section>
+
+<section id="data" class="snow plain">
+  <div class="wrap">
+    <h2>Що відбувається з вашими даними</h2>
+    <div class="two">
+      <div>
+        <h3>Що зберігаємо</h3>
+        <p>Два слова, побажання, стать, віковий проміжок, країну, область і день, коли ви відповіли. Імені, точного віку, міста чи точного часу не питаємо.</p>
+        <h3>Навіщо</h3>
+        <p>Щоб скласти спільний портрет. Не продаємо, не передаємо рекламодавцям, не ставимо лічильників і рекламних міток.</p>
+        <h3>Що бачать інші</h3>
+        <p>Лише підсумки. Групу, у якій менше ніж 5 людей, не показуємо. Слово з'являється, коли його написали щонайменше троє. Побажання публікуємо на сайті, а згодом і в Telegram-каналі ініціативи, тільки з вашого дозволу й після перевірки. Якщо видалите відповідь, приберемо його і з каналу, але копії, які люди встигли переслати, забрати не зможемо.</p>
+        <h3>Де й доки</h3>
+        <p>База розташована в Європейському Союзі на серверах Supabase, сайт розміщено на GitHub Pages, а коли запрацює канал, дозволені побажання дублюватиме Telegram. Ці сервіси технічно бачать вашу IP-адресу. Ми її не записуємо: щоб стримати спам, на добу лишаємо знеособлений відбиток. Відповіді зберігаємо до <span id="keep"></span>, далі лишається тільки зведений портрет.</p>
+      </div>
+      <div>
+        <h3>Ваші права</h3>
+        <p>Згоду можна відкликати будь-коли. Відповідь або контакт видаляє код, який ви отримали після надсилання. Також ви можете запитати, які дані про вас є, виправити їх або поскаржитися Уповноваженому Верховної Ради України з прав людини.</p>
+        <form id="df" novalidate>
+          <label for="dcode">Код для видалення<input id="dcode" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+          <button class="btn dark" id="dsend">Видалити мої дані</button>
+          <p id="derr" role="status"></p>
+        </form>
+        <h3>Хто відповідає за дані</h3>
+        <p id="owner"></p>
+      </div>
+    </div>
+    <p class="hint">Портрет показує тих, хто відповів на сайті. Це не соціологічне опитування, і воно не представляє всіх українців. Мапа: <a href="https://www.npmjs.com/package/@svg-maps/ukraine" rel="noopener">svg-maps</a>, CC BY 4.0, зі змінами. Візерунки областей складено за мотивами описів у відкритих джерелах, це не копії музейних зразків. У межах кожної області традиції теж різні.</p>
+  </div>
+</section>
+</main>
+<dialog id="dlg" aria-label="Портрет картинкою"><button class="small" id="dx" type="button">Закрити</button><img id="dimg" alt="Новорічний портрет українців"><p><a id="dl" class="btn" download="portret-2026.png">Завантажити</a> <span class="hint">На телефоні можна затиснути картинку й зберегти.</span></p></dialog>
+<dialog id="share" aria-label="Переслати побажання"><button class="small" id="sx" type="button">Закрити</button><p id="st"></p><p class="acts"><a id="stg" class="btn" target="_blank" rel="noopener">Переслати в Telegram</a><button class="small" id="sys" type="button">Інші застосунки</button><button class="small" id="scp" type="button">Скопіювати</button></p></dialog>
+<div id="tip" hidden></div>
+<script src="config.js"></script><script src="map.js"></script><script src="stitch.js"></script><script src="cloth.js"></script><script src="demo.js"></script><script src="app.js"></script><script type="module" src="hot.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+// Вишивка областей: описи з джерелами й візерунки хрестиком.
+// Візерунки складено за мотивами описів, це не копії музейних зразків.
+// Рядок візерунка це ліва половина: праву дістаємо віддзеркаленням від останнього стовпчика.
+const SRC = {
+  five: ['5 канал, огляд за областями', 'https://www.5.ua/suspilstvo/yak-vyhliadaiut-vyshyvanky-u-riznykh-oblastiakh-ukrainy-114540.html'],
+  zax: ['ZAXID.NET, вишиванки за регіонами', 'https://zaxid.net/ukrayinski_vishivanki_ornamenti_davni_simvoli_za_regionami_n1563641'],
+  ukr: ['Укрінформ, «Україна вишивана»', 'https://www.ukrinform.ua/rubric-culture/2460744-ukraina-visivana-vid-dnipra-do-latorici.html'],
+  zhy: ['Укрінформ про житомирське Полісся', 'https://www.ukrinform.ua/rubric-culture/3029644-visivani-tradicii-zitomirskogo-polissa.html'],
+  kle: ['Укрінформ про клембівську квітку', 'https://www.ukrinform.ua/rubric-culture/3904533-klembivska-kvitka-edina-v-sviti-arhaicna-i-prekrasna.html'],
+  bor: ['Укрінформ про борщівську вишивку', 'https://www.ukrinform.ua/rubric-regions/3300122-istoria-visivanki-koli-corne-ne-tilki-zurba.html'],
+  kro: ['Укрінформ про кролевецьке ткацтво', 'https://www.ukrinform.ua/rubric-regions/2340922-minule-i-majbutne-kroleveckogo-rusnika.html'],
+  don: ['«Східний варіант» про сорочку Донеччини', 'https://v-variant.com.ua/vishita-sorochka-doniechchini/'],
+  esu: ['Енциклопедія Сучасної України', 'https://www.esu.com.ua/pdf/file/1525.pdf'],
+  une: ['ЮНЕСКО про орьнек', 'https://ich.unesco.org/en/RL/ornek-a-crimean-tatar-ornament-and-knowledge-about-it-01601'],
+  res: ['Національний перелік нематеріальної спадщини', 'https://mincult.gov.ua/wp-content/uploads/2024/07/naczionalnyj-perelik-elementiv-nks-2.pdf'],
+  tel: ['«Телеграф», М. Чумарна про кольори', 'https://news.telegraf.com.ua/ukr/ukraina/5942131-nashi-predki-takogo-ne-nosili-shcho-ne-tak-z-populyarnimi-vishivankami']
+};
+const W = '#fffdf6', R = '#b8121b', K = '#1c181b', B = '#1f4a86', C = '#7a1226', Y = '#e3a81c', G = '#2f7042', O = '#e0641b', L = '#6f9cc4', V = '#6b3f86', Z = '#a9b4bd';
+// e: колір краю області в палітрі, d: коса смуга. a, b, c, d беруться з палітри p; крапка лишає полотно
+const STITCH = {
+  volyn: { p: [R], t: 'Червона нитка на сірувато-білому полотні. Переважає геометрія, а південніше більше рослинних візерунків.', s: ['five', 'zax'],
+    r: ['aaaaaaaa','........','a......a','.a....a.','..a..a.a','...aa.a.','..a..a.a','.a....a.','a......a','........','aaaaaaaa','a.a.a.a.','........','.a.a.a.a'] },
+  rivne: { p: [W, R], t: 'Біла нитка на лляному полотні, майже без кольору. На Поліссі також поєднують біле з червоним, а шви наслідують ткацтво.', s: ['five', 'zax'],
+    r: ['aaaaaaaa','aaaaaaaa','a......a','aa....aa','aaa..aaa','.aaaaaa.','..aaaa..','.aaaaaa.','aaa..aaa','aa....aa','a......a','aaaaaaaa','bbbbbbbb','a.a.a.a.','bbbbbbbb'] },
+  zhytomyr: { p: [R, K, Y, B], t: 'Червоне й чорне з дрібкою жовтого та синього. Ромби, трикутники, восьмикутні зірки, шов «занизування», що нагадує ткацтво.', s: ['zhy', 'five'],
+    r: ['bbbbbbbbb','a...a...a','aa.aaa.aa','aaaaaaaaa','.........','a.......b','.a.....ba','..a...bac','...a.bacd','..a...bac','.a.....ba','a.......b','.........','aaaaaaaaa','aa.aaa.aa','a...a...a'] },
+  kyiv: { e: 1, p: [R, K, W], t: 'Виноград, хміль і ромби. Білі, коралово-червоні або чорні нитки.', s: ['five'],
+    r: ['aaaaaaaaa','.........','b....a.a.','.b..aaaaa','..b.aaaaa','..bb.aaaa','.b.b..aaa','b..b...aa','...bb...a','.cc.b....','cccc.b..b','.cc...bb.','.........'] },
+  chernihiv: { p: [W, R], t: 'Дрібні стібки, переважно білі, з червоними вкрапленнями. Гладь поєднують із вирізуванням, виходить ажур.', s: ['five', 'zax'],
+    r: ['a.a.a.a.','.a.a.a.a','........','....aa.a','...aaaaa','.aa.aaab','aaaa.abb','.aa.aaab','...aaaaa','....aa.a','........','.a.a.a.a','a.a.a.a.','........','b..b..b.'] },
+  sumy: { e: 1, p: [W, K, R], t: 'Білий візерунок, обведений чорним. Із Сумщини й кролевецькі рушники, ткані темно-червоним по білому.', s: ['five', 'kro'],
+    r: ['cccccccc','........','.....bbb','..bbbaaa','.baaabaa','baaaaaba','baaaaabc','baaaaaba','.baaabaa','..bbbaaa','.....bbb','........','cccccccc','a.a.a.a.'] },
+  poltava: { p: [W, Z], t: 'Біле по білому. Решетилівську вишивку внесено до Національного переліку нематеріальної культурної спадщини, у ній багато квітів і гілок.', s: ['five', 'res'],
+    r: ['.......a','..aa...a','.aaaa.aa','.aaaa.ab','..aaaaaa','.....aab','.aa.a.aa','aaaa...a','aaaaa..a','.aaa.a.a','......aa','a......a','bb.....a','a..bb..a'] },
+  kharkiv: { e: 1, p: [R, B], t: 'Товста нитка, хрестик і півхрестик. Червоне часто поєднували із синім.', s: ['five', 'tel'],
+    r: ['bbbbbbbb','........','aa....aa','aaa..aab','.aaa.abb','..aaabba','...abbaa','..aaabba','.aaa.abb','aaa..aab','aa....aa','........','bbbbbbbb','a..aa..a','bbbbbbbb'] },
+  luhansk: { e: 1, p: [R, L], t: 'Дрібний хрестик і півхрестик, геометрія впереміш із рослинами. Червоний поєднують із блакитним.', s: ['five'],
+    r: ['.......a','......ab','.bb..abb','bbbb.aba','.bb..aab','..b...aa','aa.b...a','aaa.b..b','.aaa.bbb','aa......','..b....b','bbbbbbbb'] },
+  donetsk: { e: 1, p: [R, K, G], t: 'Яскраве червоно-чорне на світлому полотні, червоного більше. Букети, дерева, птахи, а найчастіше ружа.', s: ['don', 'five'],
+    r: ['....aaaaa','..aaabbba','.aabbaaab','.abaabbaa','aabababba','aababbaba','.abaaabba','.aabbaaab','..aaabbba','cc..aaaaa','.ccc....c','..cccc..c','....cc.cc','.......cb','bbbbbbbbb','.........'] },
+  zaporizhzhia: { p: [R, K], t: 'Червоно-чорна гама, у якій головний червоний. Великі прості квіти й калина.', s: ['five'],
+    r: ['.........','.aa...b.b','aaaa.b..b','aaaa.b.bb','.aa.bb.b.','.bb..aa.b','..bb.aa.b','aa.b....b','aa.bb.aaa','..b..aaaa','.b...aaab','bbbbbaaaa','.....aaaa','......aaa'] },
+  dnipropetrovsk: { e: 1, p: [R, B, W], t: 'Червоне та індиго, у старших сорочках біле по білому. Геометричні й сонячні знаки, на швах мережка.', s: ['ukr', 'zax'],
+    r: ['c.c.c.c.c','.........','b...a...a','bb...a..a','bbb...a.a','.......aa','aaaa.bbab','.......aa','bbb...a.a','bb...a..a','b...a...a','.........','c.c.c.c.c','bbbbbbbbb'] },
+  kherson: { e: 1, p: [R, K, B], t: 'Пишний рослинний орнамент. Одне джерело називає червоно-чорну гаму, інше червону із синім.', s: ['five', 'tel'],
+    r: ['b.......a','.b....aaa','.bb..aaaa','bb.b.aaca','aa..bbaaa','aaa..b..a','aa..b...b','..bb....b','.b..aa.bb','b..aaaa.b','b..aaca.b','.b..aa.bb','..b...b.b','...bbb..b'] },
+  mykolaiv: { e: 2, p: [R, K, L], t: 'Червоне й чорне, інколи сіро-блакитне. Окрема риса: крій горловини та рукавів.', s: ['five'],
+    r: ['bbbbbbbb','c......c','.c....c.','..c..c.a','...cc.aa','aa...aab','aaa.aabb','aa...aab','...cc.aa','..c..c.a','.c....c.','c......c','bbbbbbbb','a.a.a.a.'] },
+  odesa: { e: 2, p: [R, K, B, Y], t: 'Червоний, чорний, синій і жовтий. Хрестик по низу рукавів, геометрія разом із рослинами.', s: ['five'],
+    r: ['aaaaaaaa','d.d.d.d.','........','...bb..a','..b..baa','.b.c..ba','b.ccc.ad','.b.c..ba','..b..baa','...bb..a','........','.d.d.d.d','cccccccc','........'] },
+  kirovohrad: { e: 1, p: [R, K], t: 'Орнамент близький до натури, наприклад виноградні грона. Червоний і чорний.', s: ['five'],
+    r: ['bb.......','..bb....b','....bb.b.','aa.aa.b..','aaaaaa.bb','.aaaa.bbb','aaaaaa.bb','.aaaa.b.b','..aa.b...','.aaaa....','..aa....a','.......aa','b.....aaa','.b...a.aa','..bbb...a'] },
+  cherkasy: { e: 0, p: [R, W], t: 'Великі виразні мотиви червоним і білим по білому, геометричні й рослинні. Відома мережка «шабак».', s: ['zax', 'five'],
+    r: ['b.b.b.b.','bbbbbbbb','b.b.b.b.','........','aa.....a','aaa...aa','.aaa.aab','..aaaabb','...aabbb','..aaaabb','.aaa.aab','aaa...aa','aa.....a','........'] },
+  vinnytsia: { p: [K, R], t: 'Геометрична клембівська «квітка» низинкою, яку шиють зі зворотного боку. Найчастіше чорна, буває червона, зелена, синя.', s: ['kle', 'ukr'],
+    r: ['a.a.a.a.a','aaaaaaaaa','.........','aa..aa..a','.a.a..a.a','.aaa.aaab','...a.a.bb','aaaaaabba','...a.a.bb','.aaa.aaab','.a.a..a.a','aa..aa..a','.........','aaaaaaaaa'] },
+  khmelnytskyi: { p: [K, C], t: 'Переважно чорний, зрідка з червоним або вишневим. Груба нитка, хрестик.', s: ['five'],
+    r: ['aaaaaaaa','a......a','aa....aa','.aa..aa.','..aaaa.b','b..aa.bb','bb...bbb','b..aa.bb','..aaaa.b','.aa..aa.','aa....aa','a......a'] },
+  ternopil: { e: 1, p: [K, C, Y, B], t: 'Рукави борщівських сорочок зашивали густо, найчастіше чорним, із темно-вишневим, синім і жовтим.', s: ['bor', 'five'],
+    r: ['aaaaaaaa','aabaaaab','abbbaabb','bbcbbabc','abbbaabb','aabaaaab','aaaaaaaa','daaaaada','adaaadaa','aadadaaa','aaadaaaa','aaaaaaaa','c.c.c.c.'] },
+  lviv: { p: [R, K, Y, G], t: 'Смуги орнаменту розділяє чисте полотно. Городоцькі «вужики» й півмісяці, а в яворівських квітах до червоного додають жовте й зелене.', s: ['five', 'zax'],
+    r: ['.........','a....a...','.a..a.a..','..aa...aa','.........','...aa...a','..aaaa.ac','.aabbaa.a','.ab..ba.d','.a....a.d','...dd..dd','.........','..aa...aa','.a..a.a..','a....a...','.........'] },
+  'ivano-frankivsk': { p: [O, Y, G, C], t: 'Гуцульська геометрія, щільна й багатобарвна. У Космачі переважають жовтогарячі нитки із зеленими.', s: ['ukr', 'zax'],
+    r: ['dddddddd','baaaaaab','abaaaaba','aabaabac','aaabbacd','aaabbacd','aabaabac','abaaaaba','baaaaaab','dddddddd','cbcbcbcb','dddddddd','aaabaaab','aabcbabc','aaabaaab'] },
+  chernivtsi: { p: [K, C, Y, R], d: 1, t: 'Чорний контур, усередині червоне й бордове із золотом. На рукавах косі смуги, часто бісер.', s: ['zax', 'five'],
+    r: ['aaccaadddda.bbbb'] },
+  zakarpattia: { p: [R, K, B, V], t: 'Зиґзаги, переважно червоні й чорні. Трапляється багатоколірна вишивка або зовсім біла.', s: ['five', 'ukr'],
+    r: ['a....','aa...','baa..','.baa.','..baa','c..ba','cc..b','.cc..','..cc.','d..cc','.d..c','..d..','...d.','....d'] },
+  crimea: { p: ['#1f7a86', '#c2476a', '#d9a23a', W], t: 'Кримськотатарський орьнек, внесений до списку ЮНЕСКО: рослинні й геометричні знаки, поєднані в композицію. Відома двобічна гладь «татар ішлеме».', s: ['une', 'esu'],
+    r: ['.......b..','......bbb.','.aa..bbcbb','a..a.bcccb','a.aa..bcb.','a......a..','.aaa..a...','....aa..aa','.bb.a..aca','bccba.a.aa','.bb..a....','.....a...a','..aaaa..ab','.a.....abc'] }
+};
+STITCH['kyiv-city'] = { ...STITCH.kyiv, t: 'Окремої традиції міста джерела не описують, тож Київ вишито так, як Київщину: ' + STITCH.kyiv.t[0].toLowerCase() + STITCH.kyiv.t.slice(1) };
+STITCH.sevastopol = STITCH.crimea;
