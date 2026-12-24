@@ -245,7 +245,12 @@ $('df').addEventListener('submit', async e => {
 });
 
 $('keep').textContent = CONFIG.keepUntil;
-$('owner').append(CONFIG.owner + '. Питання про дані й запити на видалення: ', el('a', { href: CONFIG.ownerLink, textContent: CONFIG.ownerContact, target: '_blank', rel: 'noopener' }));
+{
+  const ig = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+  ig.append(sv('rect', { x: 3, y: 3, width: 18, height: 18, rx: 5 }), sv('circle', { cx: 12, cy: 12, r: 4.2 }), sv('circle', { cx: 17.2, cy: 6.8, r: .6 }));
+  $('owner').append(CONFIG.owner + '. Питання про дані й запити на видалення:');
+  $('owner').after(el('a', { className: 'ig', href: CONFIG.ownerLink, target: '_blank', rel: 'noopener' }, ig, 'Instagram: ' + CONFIG.ownerContact));
+}
 $('demo').hidden = !demo;
 
 let lastW = 0;

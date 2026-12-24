@@ -4,7 +4,7 @@ const CONFIG = {
   url: 'https://ysglzofgmidjsscdfqjs.supabase.co',
   key: 'sb_publishable_VVOutnDhkfr87HLmPUNPHA_kJjBUQ68',
   owner: 'Career Monetization', // хто збирає дані: ім'я та прізвище або назва
-  ownerContact: 'Instagram @career.monetization', // куди писати про свої дані
+  ownerContact: 'career.monetization', // нік в Instagram, куди писати про свої дані
   ownerLink: 'https://www.instagram.com/career.monetization/',
   site: 'https://olganewlife2355.github.io/UAlove/', // адреса сайту, яку додаємо до пересланого побажання
   channel: '', // назва Telegram-каналу без @, порожньо: кнопки немає
