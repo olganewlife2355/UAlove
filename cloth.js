@@ -108,7 +108,8 @@ void main(){vec2 s=vec2(gl_FragCoord.x,-gl_FragCoord.y);vec2 p=(s-org)/cell;floa
       sew(ms = 6500) { let t0 = 0, n = 0; const step = t => { t0 ||= t; if (++n === 12 && (t - t0) / 12 > 70 && slow === 1) { slow = .5; size(); } S.prog = Math.min(1.1, (t - t0) / ms * 1.1); paint(); if (S.prog < 1.1) requestAnimationFrame(step); }; requestAnimationFrame(step); },
       gold(id) { // один золотий хрестик: ваш
         const r = IDS.indexOf(id) + 1, k = []; W.reg.forEach((v, i) => { if (v === r) k.push(i); }); if (!k.length) return;
-        const m = k[k.length >> 1]; for (const d of [0, 1, -1, W.cols, -W.cols]) { const i = m + d; if (W.reg[i] === r) { W.col.set([255, 196, 30, 255], i * 4); W.info[i * 4 + 1] = 0; } } upload(); draw();
+        // Без області (за кордоном): хрестик на вільному полотні ліворуч угорі від мапи
+        const m = r ? k[k.length >> 1] : Math.round(W.rows * .1) * W.cols + Math.round(W.cols * .06); for (const d of [0, 1, -1, W.cols, -W.cols]) { const i = m + d; if (W.reg[i] === r) { W.col.set([255, 196, 30, 255], i * 4); W.info[i * 4 + 1] = 0; } } upload(); draw();
       }
     };
   }

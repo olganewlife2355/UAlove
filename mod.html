@@ -3,7 +3,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src https://ysglzofgmidjsscdfqjs.supabase.co; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="style.css"></head><body><section class="snow"><div class="wrap narrow">
 <h1 style="font-size:52px;margin-bottom:24px">Перевірка побажань</h1>
-<form id="login"><label for="em">Пошта<input id="em" type="email" autocomplete="username"></label><br><label for="pw">Пароль<input id="pw" type="password" autocomplete="current-password"></label><p id="lerr" class="err" role="alert"></p><button class="btn">Увійти</button></form>
+<form id="login"><label for="em">Пошта<input id="em" type="email" autocomplete="username"></label><br><label for="pw">Пароль<input id="pw" type="password" autocomplete="current-password"></label><p id="lerr" class="err" role="alert"></p><button class="btn">Увійти</button> <button class="small" type="button" id="forgot">Забули пароль?</button></form>
+<form id="setpw" hidden><p>Придумайте пароль для входу на цю сторінку.</p><label for="np">Новий пароль, щонайменше 12 символів<input id="np" type="password" minlength="12" autocomplete="new-password"></label><p id="nerr" class="err" role="alert"></p><button class="btn">Зберегти й увійти</button></form>
 <div id="app" hidden><p id="stat" class="sum"></p><p id="msg" class="err" role="status"></p>
 <h2>Черга</h2><div id="q"></div>
 <h2 style="margin-top:48px">Слова</h2><p>Натисніть слово, щоб прибрати його з портрета разом з усіма словами, які так починаються.</p><div id="w" style="display:flex;flex-wrap:wrap;gap:8px"></div>

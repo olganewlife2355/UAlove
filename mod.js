@@ -19,9 +19,27 @@ async function load() {
       el('button', { className: 'small', textContent: 'Не показувати', onclick: () => act('mod_decide', { p_id: x.id, p_ok: false }) }), el('button', { className: 'small', textContent: 'Це спам, не рахувати', onclick: () => act('mod_drop', { p_id: x.id }) })))) : [el('p', { textContent: 'Черга порожня.' })]));
   $('w').replaceChildren(...d.words.map(x => { let armed = false; return el('button', { className: 'small', textContent: `${x.w} ${x.n}`, onclick(e) { if (armed) return act('mod_block', { p_word: x.w }); armed = true; e.target.textContent = `Прибрати «${x.w}»?`; } }); }));
 }
+const enter = async () => { await load(); $('login').hidden = $('setpw').hidden = true; $('app').hidden = false; };
+{ // Прийшли з листа: запрошення або зміна пароля. Токен одразу прибираємо з адреси.
+  const h = new URLSearchParams(location.hash.slice(1)); if (location.hash) history.replaceState(null, '', location.pathname);
+  if (h.get('access_token')) { token = h.get('access_token'); $('login').hidden = true; $('setpw').hidden = false; }
+  else if (h.get('error_code')) $('lerr').textContent = 'Посилання з листа застаріло або вже використане. Впишіть пошту й натисніть «Забули пароль?», надійде нове.';
+}
+$('setpw').addEventListener('submit', async e => {
+  e.preventDefault(); const p = $('np').value; if (p.length < 12) return $('nerr').textContent = 'Потрібно щонайменше 12 символів.';
+  try {
+    const r = await fetch(CONFIG.url + '/auth/v1/user', { method: 'PUT', headers: { apikey: CONFIG.key, 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ password: p }) });
+    if (!r.ok) throw new Error((await r.json()).msg || r.status);
+    $('np').value = ''; await enter();
+  } catch (x) { $('nerr').textContent = why(x); }
+});
+$('forgot').addEventListener('click', async () => {
+  if (!$('em').value) return $('lerr').textContent = 'Спершу впишіть пошту.';
+  try { await post('/auth/v1/recover', { email: $('em').value }); $('lerr').textContent = 'Якщо така пошта є серед модераторів, за кілька хвилин надійде лист.'; } catch (x) { $('lerr').textContent = why(x); }
+});
 $('login').addEventListener('submit', async e => {
   e.preventDefault(); if (!CONFIG.url) return $('lerr').textContent = 'База ще не під\'єднана.';
-  try { token = (await post('/auth/v1/token?grant_type=password', { email: $('em').value, password: $('pw').value })).access_token; $('pw').value = ''; await load(); $('login').hidden = true; $('app').hidden = false; } catch (x) { $('lerr').textContent = why(x); }
+  try { token = (await post('/auth/v1/token?grant_type=password', { email: $('em').value, password: $('pw').value })).access_token; $('pw').value = ''; await enter(); } catch (x) { $('lerr').textContent = why(x); }
 });
 $('cl').addEventListener('click', async () => { try { $('ct').value = (await rpc('mod_contacts')).join('\n'); $('ct').hidden = $('cz').hidden = false; } catch (e) { $('msg').textContent = why(e); } });
 let sure = false;

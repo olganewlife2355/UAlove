@@ -1,4 +1,6 @@
 {
+// Лист із запрошенням або зміною пароля веде на головну: передаємо його сторінці модератора
+if (/(^|[#&])(access_token|error_code)=/.test(location.hash)) location.replace('mod.html' + location.hash);
 const $ = id => document.getElementById(id);
 const demo = !CONFIG.url;
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -37,16 +39,16 @@ async function rpc(fn, args = {}) {
 // Хрестик, орнамент, заголовок ---------------------------------------------
 let wishes = [];
 const RED = '#b3151d', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const cross = (cells, u, col) => `<path d="${cells.map(([x, y]) => `M${x * u + u * .16} ${y * u + u * .16}l${u * .68} ${u * .68}m0 ${-u * .68}l${-u * .68} ${u * .68}`).join('')}" stroke="${col}" stroke-width="${u * .36}" stroke-linecap="round" fill="none"/>`;
+const cross = (cells, u, col, k = .36) => `<path d="${cells.map(([x, y]) => `M${x * u + u * .16} ${y * u + u * .16}l${u * .68} ${u * .68}m0 ${-u * .68}l${-u * .68} ${u * .68}`).join('')}" stroke="${col}" stroke-width="${u * k}" stroke-linecap="round" fill="none"/>`;
 async function title() {
   const h = $('ttl'), text = h.dataset.t; try { await document.fonts.load('800 40px SSX', text); } catch {}
-  const lines = innerWidth < 1000 && innerWidth > 600 ? [text] : text.split(' '), c = el('canvas'), g = c.getContext('2d', { willReadFrequently: true }), S = 25, H = 24;
+  const w4 = text.split(' '), lines = innerWidth <= 1000 && innerWidth > 600 ? [w4.slice(0, 2).join(' '), w4.slice(2).join(' ')] : w4, c = el('canvas'), g = c.getContext('2d', { willReadFrequently: true }), S = 25, H = 24;
   const f = `800 ${S}px SSX, sans-serif`; g.font = f; const w = Math.ceil(Math.max(...lines.map(l => g.measureText(l).width))) + 1;
   c.width = w; c.height = H * lines.length; g.font = f; lines.forEach((l, i) => g.fillText(l, 0, H * i + 20));
   const d = g.getImageData(0, 0, c.width, c.height).data, cells = [];
   for (let y = 0; y < c.height; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 125) cells.push([x, y]);
   const top = Math.min(...cells.map(k => k[1])), bot = Math.max(...cells.map(k => k[1])) + 1;
-  const s = sv('svg', { viewBox: `0 ${top * 10} ${w * 10} ${(bot - top) * 10}`, 'aria-hidden': 'true' }); s.innerHTML = cross(cells, 10, RED);
+  const s = sv('svg', { viewBox: `0 ${top * 10} ${w * 10} ${(bot - top) * 10}`, 'aria-hidden': 'true' }); s.innerHTML = cross(cells, 10, '#a50f18', .48);
   h.replaceChildren(el('span', { className: 'sr', textContent: text }), s);
 }
 
@@ -148,6 +150,8 @@ function portrait(p) {
   $('mapNote').textContent = 'Що темніша область, то більше відповідей. Сірі: менше ніж 5. Мапа залежить і від того, скільки людей живе в області.';
   bars($('bRegion'), p.region.items.slice(0, 7), regionName);
   bars($('bCountry'), p.country.items.slice(0, 6), k => COUNTRY[k] || k);
+  const abroad = p.country.items.reduce((s, x) => s + (x.k === 'UA' ? 0 : x.n), 0) + (p.country.hidden || 0);
+  if (abroad >= 5) $('bCountry').append(el('p', { className: 'hint', textContent: 'З-за кордону разом: ' + people(abroad) + '.' }));
   bars($('bGender'), p.gender.items, k => GENDER[k], p.total);
   if (p.gender_x) $('bGender').append(el('p', { className: 'hint', textContent: 'Інше або не вказано: ' + num(p.gender_x) }));
   bars($('bAge'), AGES.map(k => p.age.items.find(x => x.k === k)).filter(Boolean), k => k, p.total);
@@ -177,7 +181,7 @@ async function picture() {
   F(750, 38); T('Хто відповів', 750, 1100, '#23406b'); F(600, 27, 'SS'); let yy = 1143;
   for (const it of P.gender.items) { T(`${GENDER[it.k]}: ${pct(it.n, P.total)}`, 750, yy); yy += 37; }
   const a = [...P.age.items].sort((p, q) => q.n - p.n)[0]; if (a) T('Найчастіше ' + a.k + ' р.', 750, yy);
-  F(500, 24, 'SS'); T('Відповіді відвідувачів сайту «Засвітіть вікно», не соціологічне опитування', 60, 1296, '#4b4a52');
+  F(500, 19, 'SS'); T('Всеукраїнська платформа новорічних привітань. Відповіді відвідувачів, не соціологічне опитування', 60, 1296, '#4b4a52');
   return new Promise(r => c.toBlob(r, 'image/png'));
 }
 $('pic').addEventListener('click', async () => { const u = URL.createObjectURL(await picture()); $('dimg').src = u; $('dl').href = u; $('dlg').showModal(); });
@@ -211,7 +215,7 @@ $('f').addEventListener('submit', async e => {
     $('code').textContent = code || ''; $('codeBox').hidden = $('codeHint').hidden = demo;
     $('doneText').textContent = demo ? 'Це демоверсія, тож відповідь нікуди не надіслано. Ось так виглядатиме сторінка після надсилання.' : d.publish ? 'Дякуємо! Слова потраплять у портрет із найближчим оновленням, а побажання з\'явиться на сайті після перевірки.' : 'Дякуємо! Слова потраплять у портрет із найближчим оновленням, побажання ніде не показуватимемо.';
     if (demo && d.publish) { own = d.wish; wishes.unshift(own); from = 0; wall(); }
-    if (d.region) { cloth.gold(d.region); $('doneText').append(' На мапі вгорі ваш хрестик золотий, його бачите лише ви.'); }
+    cloth.gold(d.region); $('doneText').append(d.region ? ' На мапі вгорі ваш хрестик золотий, його бачите лише ви.' : ' Ваш золотий хрестик на полотні вгорі, поруч із мапою, його бачите лише ви.');
     $('f').reset(); regionShow(); window.claude?.hot?.snapshot(() => null); $('f').hidden = true; $('done').hidden = false; $('done').focus();
     if (!demo) rpc('get_portrait').then(portrait).catch(() => {});
   } catch (x) { $('err').textContent = ERR[x.message] || ERR.net; }
